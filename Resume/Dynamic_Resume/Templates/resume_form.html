@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Resume Builder | v2.0</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --term-bg: #0d1117;
+            --term-border: #30363d;
+            --term-green: #00ff41;
+            --term-blue: #58a6ff;
+            --term-error: #ff7b72;
+        }
+
+        body {
+            background-color: var(--term-bg);
+            color: #c9d1d9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 0;
+        }
+
+        .terminal-card {
+            background: #161b22;
+            border: 1px solid var(--term-border);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .terminal-header {
+            background: #21262d;
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--term-border);
+            display: flex;
+            align-items: center;
+        }
+
+        .dot { height: 12px; width: 12px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .form-label { color: var(--term-blue); font-weight: 600; font-size: 0.9rem; }
+        .form-control {
+            background: #0d1117;
+            border: 1px solid var(--term-border);
+            color: #c9d1d9;
+            border-radius: 6px;
+        }
+        .form-control:focus {
+            background: #0d1117;
+            border-color: var(--term-green);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(0, 255, 65, 0.1);
+        }
+
+        .analytics-panel {
+            background: rgba(0, 255, 65, 0.03);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .warning-text { color: var(--term-error); font-size: 0.8rem; display: none; margin-top: 5px; }
+        
+        .btn-terminal {
+            background: transparent;
+            border: 1px solid var(--term-green);
+            color: var(--term-green);
+            font-weight: bold;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .btn-terminal:hover {
+            background: var(--term-green);
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="terminal-card">
+        <div class="terminal-header">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <span class="ms-2 small opacity-50">root@resume-engine: ~/builder</span>
+        </div>
+
+        <div class="p-4 p-md-5">
+            <div class="row g-5">
+                <div class="col-lg-8">
+                    <h2 class="mb-4 text-white"><i class="fas fa-code me-3"></i>Generate Secure Resume</h2>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="name" class="form-control" required placeholder="e.g. Rahul Kumar" onblur="suggestCap(this)">
+                                <div id="cap-box" class="text-info small mt-1" style="display:none; cursor:pointer;"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control" required placeholder="rahul@example.com">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" class="form-control" required placeholder="+91 98765 43210">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" name="dob" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Technical Skills (Comma Separated)</label>
+                            <input type="text" id="skill-input" name="skills" class="form-control" placeholder="Python, Django, SQL, Git">
+                            <div id="skill-warn" class="warning-text"><i class="fas fa-exclamation-triangle"></i> Duplicate skill found: <span id="dup-name"></span></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Professional Summary (Page 1 Content)</label>
+                            <textarea id="content-input" name="content" class="form-control" rows="5" placeholder="Tell us about your professional journey..."></textarea>
+                            <div id="len-warn" class="warning-text"><i class="fas fa-info-circle"></i> Tip: Aim for 300-500 words for a balanced page.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Project Details & Extra Info (Page 2 Content)</label>
+                            <textarea id="project-input" name="project_details" class="form-control" rows="5" placeholder="Detailed descriptions of your major projects..."></textarea>
+                            <div class="form-text text-white-50 small">This section will automatically move to Page 2 in the PDF.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-terminal btn-lg w-100 py-3">
+                            EXECUTE GENERATION [COMPILE_TO_PDF]
+                        </button>
+                    </form>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="sticky-top" style="top: 20px;">
+                        <div class="analytics-panel">
+                            <h6 class="text-white border-bottom border-secondary pb-2 mb-3">CONTENT_ANALYSIS</h6>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Words:</span> <span id="w-count" class="text-success">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Chars:</span> <span id="c-count" class="text-success">0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Pages:</span> <span id="p-count" class="text-success">~1.5</span>
+                            </div>
+                            <hr class="border-secondary">
+                            <div class="small opacity-50">
+                                <div>Status: <span class="text-success">Ready</span></div>
+                                <div id="last-update">Last Input: None</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 border border-secondary rounded">
+                            <small class="text-white-50"><i class="fas fa-shield-alt me-2"></i><strong>Security Note:</strong> Your PDF will be encrypted using the password format: [Name]-[DOB].</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const content = document.getElementById('content-input');
+    const projects = document.getElementById('project-input');
+    const skills = document.getElementById('skill-input');
+
+    function updateAnalytics() {
+        const fullText = content.value + " " + projects.value;
+        const words = fullText.trim() ? fullText.trim().split(/\s+/).length : 0;
+        
+        document.getElementById('w-count').innerText = words;
+        document.getElementById('c-count').innerText = fullText.length;
+        document.getElementById('p-count').innerText = words > 400 ? "2+" : "1-2";
+        
+        document.getElementById('len-warn').style.display = words > 600 ? 'block' : 'none';
+        
+        const now = new Date();
+        document.getElementById('last-update').innerText = "Last Input: " + now.getHours() + ":" + now.getMinutes();
+    }
+
+    content.addEventListener('input', updateAnalytics);
+    projects.addEventListener('input', updateAnalytics);
+
+    // Duplicate Skill Logic
+    skills.addEventListener('input', function() {
+        const list = this.value.toLowerCase().split(',').map(s => s.trim()).filter(s => s !== "");
+        const duplicate = list.find((item, index) => list.indexOf(item) !== index);
+        const warn = document.getElementById('skill-warn');
+        if (duplicate) {
+            warn.style.display = 'block';
+            document.getElementById('dup-name').innerText = duplicate;
+        } else {
+            warn.style.display = 'none';
+        }
+    });
+
+    // Capitalization Suggestion
+    function suggestCap(el) {
+        const val = el.value;
+        const suggestion = val.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+        if(val !== suggestion && val !== "") {
+            const box = document.getElementById('cap-box');
+            box.style.display = 'block';
+            box.innerHTML = `<i class="fas fa-lightbulb"></i> Fix to: <b>${suggestion}</b>`;
+            box.onclick = () => { el.value = suggestion; box.style.display = 'none'; };
+        }
+    }
+</script>
+
+</body>
+</html>
